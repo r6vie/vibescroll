@@ -62,11 +62,38 @@ approver, uninterrupted scroll.
 
 ---
 
-## Install
+## Quickstart
+
+The only requirement is **[Node.js](https://nodejs.org/)** (v18+) — the same
+thing the daemon runs on. No `npm install`, no other dependencies.
+
+```bash
+git clone https://github.com/r6vie/vibescroll
+cd vibescroll
+node setup.js
+```
+
+`setup.js` installs the Claude Code hooks and starts the daemon in one shot,
+cross-platform (Windows, macOS, Linux). Prefer to double-click? Use **`setup.bat`**
+(Windows) or **`setup.command`** (macOS) instead.
+
+Then do the one step Chrome won't let a script do for you:
+
+1. Open `chrome://extensions`
+2. Turn on **Developer mode** (top-right)
+3. Click **Load unpacked** and select the `extension/` folder
+
+Open [instagram.com](https://instagram.com), restart any running Claude Code
+sessions so the hooks load, and you're done. The rest of this README is the
+manual, piece-by-piece version if you'd rather set it up by hand.
+
+---
+
+## Install (manual)
 
 ### 1. Start the daemon
 
-Requires **Node.js** (any recent version — v18+). Zero npm dependencies.
+From the repo folder:
 
 ```bash
 node daemon/server.js
@@ -88,11 +115,10 @@ cd daemon
 
 ### 2. Install the Claude Code hooks
 
-**macOS / Linux:**
+The cross-platform way (Windows, macOS, Linux — needs only Node):
 
 ```bash
-cd hooks
-./install.sh
+node hooks/install.js
 ```
 
 This merges the hook definitions from `settings-snippet.json` into
@@ -100,11 +126,11 @@ This merges the hook definitions from `settings-snippet.json` into
 
 - backs up your existing settings to `~/.claude/settings.json.bak` first,
 - preserves all your other settings and any hooks you already have,
-- is idempotent — running it again is a no-op.
+- is idempotent — running it again is a no-op,
+- on Windows, adds `"shell": "bash"` so the POSIX hook command runs via Git Bash.
 
-Requires [`jq`](https://jqlang.github.io/jq/) (`brew install jq`,
-`sudo apt-get install jq`, etc.). If `jq` is missing the installer prints
-instructions and exits without touching anything.
+There's also a `hooks/install.sh` for shell purists (macOS/Linux, requires
+[`jq`](https://jqlang.github.io/jq/)) — same behavior.
 
 Restart any running Claude Code sessions (or start a new one) so the hooks load.
 
@@ -180,34 +206,16 @@ by hand. (Templates are intentionally not shipped; adjust paths to your setup.)
 
 ## Windows
 
-`hooks/install.sh` and the launchd/systemd notes are macOS/Linux only. The
-daemon and the extension work on Windows unchanged; only the hook installation
-is manual:
+Windows is fully supported — `node setup.js` (or `node hooks/install.js`) does
+everything, no manual JSON editing. Requirements:
 
-1. **Run the daemon:** `node daemon\server.js` (Node for Windows).
-2. **Install hooks manually:** open `%USERPROFILE%\.claude\settings.json`
-   (create it as `{}` if it doesn't exist), and merge in the contents of
-   `hooks\settings-snippet.json` under the top-level `"hooks"` key. If you
-   already have a `"hooks"` object, add these seven events into it rather than
-   replacing it; if a hook event already exists, append the vibescroll entry to
-   that event's array.
+- **Node.js** — the daemon and installers run on it.
+- **Git Bash** (ships with [Git for Windows](https://git-scm.com/download/win)) —
+  the installer sets `"shell": "bash"` on each hook so the POSIX hook command
+  runs through it. `curl` is built into Windows 10+.
 
-   **Important Windows detail:** the hook command is a POSIX shell pipeline
-   (`cat | curl … || true`) that won't run under cmd.exe. Add `"shell": "bash"`
-   to each hook entry so Claude Code runs it through Git Bash. `curl` ships with
-   Windows 10+ and Git Bash provides `cat`. Each entry should look like:
-
-   ```json
-   {
-     "type": "command",
-     "shell": "bash",
-     "command": "cat | curl -s -m 1 -X POST http://127.0.0.1:8377/hook -H 'Content-Type: application/json' -d @- > /dev/null 2>&1 || true"
-   }
-   ```
-3. **Load the extension:** identical to the Chrome steps above.
-
-There is no `jq`-based idempotent installer on Windows — edit the JSON by hand
-and keep a backup.
+The `hooks/install.sh` bash script and the launchd/systemd autostart notes are
+macOS/Linux only, but their Node equivalents work everywhere.
 
 ---
 
