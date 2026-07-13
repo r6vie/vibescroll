@@ -1,0 +1,78 @@
+{
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cat | curl -s -m 1 -X POST http://127.0.0.1:8377/hook -H 'Content-Type: application/json' -d @- > /dev/null 2>&1 || true"
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cat | curl -s -m 1 -X POST http://127.0.0.1:8377/hook -H 'Content-Type: application/json' -d @- > /dev/null 2>&1 || true"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cat | curl -s -m 1 -X POST http://127.0.0.1:8377/hook -H 'Content-Type: application/json' -d @- > /dev/null 2>&1 || true"
+          }
+        ]
+      }
+    ],
+    "PermissionRequest": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cat | curl -s -m 1 -X POST http://127.0.0.1:8377/hook -H 'Content-Type: application/json' -d @- > /dev/null 2>&1 || true"
+          }
+        ]
+      }
+    ],
+    "PermissionDenied": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cat | curl -s -m 1 -X POST http://127.0.0.1:8377/hook -H 'Content-Type: application/json' -d @- > /dev/null 2>&1 || true"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cat | curl -s -m 1 -X POST http://127.0.0.1:8377/hook -H 'Content-Type: application/json' -d @- > /dev/null 2>&1 || true"
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cat | curl -s -m 1 -X POST http://127.0.0.1:8377/hook -H 'Content-Type: application/json' -d @- > /dev/null 2>&1 || true"
+          }
+        ]
+      }
+    ]
+  }
+}

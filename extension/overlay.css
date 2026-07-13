@@ -1,0 +1,201 @@
+/* vibescroll overlay, bubble transition, corner pill, and permission spheres.
+ *
+ * The block engages via an orange "bubble": a big circle that scales up from
+ * the center to swallow the screen with a springy ~2s ease, then the message
+ * fades in. It reads as an intentional takeover, not an error page.
+ *
+ * The "permission" state (Claude paused waiting for you to approve/deny a tool)
+ * is NOT a block — Claude is still mid-turn — so instead of an overlay we rain
+ * orange spheres from the top as an ambient "come back to the terminal" nudge,
+ * with the feed left fully usable underneath. */
+
+/* ---- Blocking overlay ---------------------------------------------------- */
+
+#vibescroll-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647; /* max 32-bit — above everything Instagram renders */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;          /* the oversized bubble must not spawn scrollbars */
+  opacity: 1;
+  /* Toggled from JS: 'none' while the bubble is still expanding (feed stays
+   * usable during the ~2s grace), 'auto' once fully locked. */
+  pointer-events: none;
+}
+
+/* The expanding orange bubble. Oversized and circular; JS scales it 0 -> 1.
+ * At scale 1 it comfortably covers any viewport. */
+#vibescroll-overlay .vs-bubble {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 250vmax;
+  height: 250vmax;
+  border-radius: 50%;
+  background: #d97757;       /* Claude clay orange */
+  transform: translate(-50%, -50%) scale(0);
+  transform-origin: center;
+  will-change: transform;
+}
+
+#vibescroll-overlay .vs-content {
+  position: relative;        /* stack above the bubble */
+  max-width: 720px;
+  padding: 6vh 8vw;
+  text-align: center;
+  color: #191919;            /* near-black */
+  box-sizing: border-box;
+  opacity: 0;                /* revealed only once the bubble has covered */
+  transition: opacity 300ms ease-out;
+}
+
+#vibescroll-overlay .vs-content.vs-show {
+  opacity: 1;
+}
+
+/* Logo rendered as a rounded "app icon" badge — the cream logo square reads as
+ * deliberate product branding on the orange field, like a splash screen. */
+#vibescroll-overlay .vs-logo {
+  display: block;
+  width: clamp(84px, 12vw, 120px);
+  height: clamp(84px, 12vw, 120px);
+  margin: 0 auto 0.5em;
+  border-radius: 22%;
+  box-shadow: 0 10px 30px rgba(25, 25, 25, 0.28);
+}
+
+#vibescroll-overlay .vs-wordmark {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(40px, 7vw, 78px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  margin: 0 0 0.5em 0;
+}
+
+#vibescroll-overlay .vs-headline {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(20px, 3vw, 30px);
+  line-height: 1.2;
+  font-weight: 400;
+  font-style: italic;
+  margin: 0 0 1em 0;
+  letter-spacing: -0.01em;
+  opacity: 0.9;
+}
+
+#vibescroll-overlay .vs-footer {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica,
+    Arial, sans-serif;
+  font-size: clamp(13px, 1.6vw, 17px);
+  line-height: 1.5;
+  margin: 0;
+  opacity: 0.75;
+}
+
+/* ---- Working pill --------------------------------------------------------- */
+
+#vibescroll-pill {
+  position: fixed;
+  /* Lifted up and nudged left so it sits above Instagram's bottom-right
+   * messages dock instead of overlapping it. */
+  right: 39px;
+  bottom: 98px;
+  z-index: 2147483646;       /* just below the overlay */
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: #191919;
+  color: #f5f5f5;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica,
+    Arial, sans-serif;
+  font-size: 13px;
+  line-height: 1;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+  pointer-events: none;      /* subtle, must not fight Instagram's UI */
+  user-select: none;
+}
+
+#vibescroll-pill .vs-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #d97757;
+  box-shadow: 0 0 8px #d97757;
+  animation: vs-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes vs-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+/* ---- Permission spheres --------------------------------------------------- */
+
+#vibescroll-spheres {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483645;       /* below the overlay and pill */
+  overflow: hidden;
+  pointer-events: none;      /* ambient only — the feed stays fully usable */
+  opacity: 1;
+  /* JS fades the whole field in on mount / out on approve (opacity), and deepens
+   * the background to a growing orange wash as the stall escalates (background).
+   * Transitions keep both smooth. */
+  transition: opacity 400ms ease, background 200ms linear;
+}
+
+#vibescroll-spheres .vs-sphere {
+  position: absolute;
+  top: -14vh;                /* start just above the viewport */
+  border-radius: 50%;
+  /* shaded fill so each reads as a little 3D sphere, not a flat dot */
+  background: radial-gradient(circle at 35% 30%, #f0b79c, #d97757 45%, #b5502f);
+  box-shadow: 0 0 10px rgba(217, 119, 87, 0.5);
+  /* left / size / duration / delay are set inline per-sphere from JS */
+  animation-name: vs-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+/* Each sphere fades in as it enters from the top and out as it leaves at the
+ * bottom, so nothing pops — smooth on the first appearance and on every loop. */
+@keyframes vs-fall {
+  0% { transform: translateY(0) rotate(0deg); opacity: 0; }
+  8% { opacity: 1; }
+  90% { opacity: 1; }
+  100% { transform: translateY(128vh) rotate(360deg); opacity: 0; }
+}
+
+#vibescroll-spheres .vs-perm-label {
+  position: fixed;
+  left: 50%;
+  bottom: 28px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: #191919;
+  color: #f5f5f5;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica,
+    Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+  white-space: nowrap;
+}
+
+#vibescroll-spheres .vs-perm-label .vs-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #d97757;
+  box-shadow: 0 0 8px #d97757;
+  animation: vs-pulse 1.6s ease-in-out infinite;
+}

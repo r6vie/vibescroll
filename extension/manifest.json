@@ -1,0 +1,35 @@
+{
+  "manifest_version": 3,
+  "name": "vibescroll",
+  "version": "1.0.0",
+  "description": "Blocks desktop Instagram behind a Claude-orange overlay unless a Claude Code session is actively working.",
+  "icons": {
+    "16": "vibescroll.png",
+    "32": "vibescroll.png",
+    "48": "vibescroll.png",
+    "128": "vibescroll.png"
+  },
+  "action": {
+    "default_title": "vibescroll",
+    "default_icon": {
+      "16": "vibescroll.png",
+      "32": "vibescroll.png"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": ["*://*.instagram.com/*"],
+      "js": ["content.js"],
+      "css": ["overlay.css"],
+      "run_at": "document_start",
+      "all_frames": false
+    }
+  ],
+  "host_permissions": ["http://127.0.0.1:8377/*"],
+  "web_accessible_resources": [
+    {
+      "resources": ["vibescroll.png"],
+      "matches": ["*://*.instagram.com/*"]
+    }
+  ]
+}

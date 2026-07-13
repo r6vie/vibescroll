@@ -1,0 +1,8 @@
+# Normalize all text files to LF in the repository.
+* text=auto eol=lf
+
+# Shell scripts must be LF — they run on macOS/Linux.
+*.sh text eol=lf
+
+# Binary assets: never touch line endings.
+*.png binary

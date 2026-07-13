@@ -1,0 +1,15 @@
+# Local Claude Code settings and session state
+.claude/
+
+# Daemon runtime logs
+daemon/*.log
+daemon/*.log.err
+
+# Internal working notes (not part of the product)
+goal.md
+
+# Node / editor / OS cruft
+node_modules/
+*.log
+.DS_Store
+Thumbs.db
