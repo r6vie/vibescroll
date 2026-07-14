@@ -11,11 +11,13 @@
   },
   "action": {
     "default_title": "vibescroll",
+    "default_popup": "popup.html",
     "default_icon": {
       "16": "vibescroll.png",
       "32": "vibescroll.png"
     }
   },
+  "permissions": ["storage"],
   "content_scripts": [
     {
       "matches": ["*://*.instagram.com/*"],

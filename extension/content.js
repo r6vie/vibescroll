@@ -75,6 +75,8 @@
   ];
   const FOOTER = 'Instagram unlocks while Claude Code is running a task.';
 
+  // Whether vibescroll is active. Toggled from the popup via chrome.storage.
+  let enabled = true;
   // Local UI phase: 'clear' | 'permission' | 'ramp' | 'locked'.
   let phase = 'clear';
   // Headline for the current engagement; null while clear so the next block
@@ -505,7 +507,20 @@
     else toLocked(); // 'idle' or anything unexpected -> fail closed
   }
 
+  // Tear down all vibescroll UI and unlock — used when the user flips the
+  // extension off from the popup. It goes fully dormant; the feed is untouched.
+  function tearDown() {
+    stopPermTicker();
+    removeSpheres();
+    removeOverlay();
+    removePill();
+    unlockScroll();
+    phase = 'clear';
+    currentCopy = null;
+  }
+
   async function poll() {
+    if (!enabled) return; // user paused vibescroll from the popup
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
     try {
@@ -529,6 +544,28 @@
   // Kick off immediately (don't wait a full interval on load), then poll on a
   // fixed cadence. The loop doubles as the SPA-safety re-injector: every tick
   // re-asserts the correct DOM even if Instagram's React tree removed it.
-  poll();
-  setInterval(poll, POLL_MS);
+  function startPolling() {
+    poll();
+    setInterval(poll, POLL_MS);
+  }
+
+  // The popup stores an on/off flag in chrome.storage. Read it before starting
+  // (default on), and react live when the user toggles it. Outside an extension
+  // context (e.g. tests) there's no chrome.storage, so we just run enabled.
+  if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local) {
+    chrome.storage.local.get({ enabled: true }, (res) => {
+      enabled = !res || res.enabled !== false;
+      startPolling();
+    });
+    if (chrome.storage.onChanged) {
+      chrome.storage.onChanged.addListener((changes, area) => {
+        if (area !== 'local' || !changes.enabled) return;
+        enabled = changes.enabled.newValue !== false;
+        if (enabled) poll(); // resume: re-apply the current state now
+        else tearDown(); // pause: remove everything, unlock the feed
+      });
+    }
+  } else {
+    startPolling();
+  }
 })();
